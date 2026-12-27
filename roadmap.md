@@ -74,4 +74,4 @@
 - [x] Use all six online tafsir books and recover missing verse files via surah editions; show the existing hadith/history library.
 - [x] Add Code-RK in Welcome and Settings, repeating in Settings after 48 hours.
 - [x] Verify targeted changes (41 tests; Settings cadence, Welcome link, English reading with external requests blocked; six tafsir endpoints reachable) and prepare modified/new files for delivery.
-- [ ] Additional former sources — waiting for the owner to confirm the library or supply names.
+- [x] Owner confirmed the existing six tafsir, six hadith and five biography/history books; no additional sources required.
