@@ -75,3 +75,8 @@
 - [x] Add Code-RK in Welcome and Settings, repeating in Settings after 48 hours.
 - [x] Verify targeted changes (41 tests; Settings cadence, Welcome link, English reading with external requests blocked; six tafsir endpoints reachable) and prepare modified/new files for delivery.
 - [x] Owner confirmed the existing six tafsir, six hadith and five biography/history books; no additional sources required.
+
+## Current adjustment — 2026-12-27
+- [ ] Remove the left engraving from home buttons, preserving labels and arrows.
+- [ ] Return only direct, relevant Illuminated Book answers with precise source locations.
+- [ ] Prepare changed files only; skip optional browser and broad checks at the owner’s request.
