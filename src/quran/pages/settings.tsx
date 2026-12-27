@@ -6,6 +6,7 @@ import { LanguagePicker } from "@/quran/components/language-picker";
 import { DisplayToneControl } from "@/quran/components/display-tone";
 import { adPrivacyOptionsRequired, showAdPrivacyOptions } from "@/quran/lib/ads";
 import { openStorePage, shareApp } from "@/quran/lib/app-links";
+import { RakwanNotice } from "@/quran/components/rakwan-notice";
 
 const ROW = "flex w-full items-center justify-between rounded-xl border border-border bg-card p-4 font-semibold text-foreground";
 
@@ -37,6 +38,7 @@ export default function Settings() {
         <LanguagePicker />
       </div>
       <DisplayToneControl />
+      <RakwanNotice />
       <button type="button" onClick={openStorePage} className={ROW} data-testid="button-rate-app">
         {pick("قيّم التطبيق", "Rate the app")}
         <Star className="size-5 text-primary" />

@@ -11,7 +11,7 @@ import { useLanguage } from "@/quran/components/language-provider";
 import { useQuery } from "@tanstack/react-query";
 
 export default function QuranEnglishReader({ number }: { number: number }) {
-  const { language, t, en } = useLanguage();
+   const { language, t, en, pick } = useLanguage();
   const info = LANGUAGE_INFO[language];
   const { data: arabic } = useQuery(arabicSurahOptions(number));
   const { data: translated, isError: translationMissing, isFetching, refetch } = useQuery(quranTranslationOptions(language, number));
@@ -25,7 +25,7 @@ export default function QuranEnglishReader({ number }: { number: number }) {
       <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-muted-foreground">{info.quranSource}</p><label className="flex items-center gap-2 text-sm"><Switch checked={showArabic} onCheckedChange={setShowArabic} aria-label={en("Arabic text")}/>{en("Arabic text")}</label></div>
     </header>
     {translationMissing && <div role="status" className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-muted/40 p-3 text-sm text-foreground">
-      <span className="min-w-0 flex-1">{en("The translation needs an internet connection. Download it from the surah list to read it offline.")}</span>
+      <span className="min-w-0 flex-1">{language === "ar" || language === "en" ? pick("تعذّر فتح ملف الترجمة المرفق بالتطبيق. أعد المحاولة.", "The included translation file could not be opened. Try again.") : en("The translation needs an internet connection. Download it from the surah list to read it offline.")}</span>
       <Button variant="outline" size="sm" disabled={isFetching} onClick={() => { void refetch(); }}>{en("Try again")}</Button>
     </div>}
     <div className="divide-y divide-border">

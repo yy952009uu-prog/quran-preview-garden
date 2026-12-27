@@ -4,6 +4,7 @@ import { localizeReference } from "./localized-content";
 import { TOPICS } from "./illuminated-topics";
 import { quranFacts } from "./quran-facts";
 import { mirrorsOf } from "./mirror";
+import { pickTafsir } from "./tafsir-online";
 import { hasAnswerCue, understandQuestion, type QuestionKind } from "./illuminated-question";
 import { findHistoryPassages, loadHistoryChapters, readHistoryChapter, type HistoryBook, type HistoryChapter } from "./history-books";
 export type CorpusEntry = { id: string; label: string; text: string };
@@ -242,7 +243,7 @@ export function mentionsTogether(question: string, label: string, text: string):
   return together ? (groups.length - open.length) * 100 + Math.min(together, 50) : 0;
 }
 
-/** Books the answer is built from. The first lives inside the app; the others are read online per verse. */
+/** All six tafsir books are read online per verse; the bundled corpus supplies Quran and Muyassar. */
 export const REFERENCE_BOOKS = [
   { id: "saadi", edition: "ar-tafseer-al-saddi", title: "تفسير السعدي", heading: "الشرح" },
   { id: "qurtubi", edition: "ar-tafseer-al-qurtubi", title: "الجامع لأحكام القرآن للقرطبي", heading: "الأحكام الفقهية" },
@@ -260,17 +261,22 @@ const REFERENCE_TIMEOUT_MS = 12000;
 const referenceCache = new Map<string, string>();
 
 /** Text of one book on one verse, or "" when it cannot be reached. Never throws. */
-async function loadReferenceText(edition: string, surah: number, ayah: number): Promise<string> {
+export async function loadReferenceText(edition: string, surah: number, ayah: number): Promise<string> {
   const key = `${edition}/${surah}/${ayah}`;
   const known = referenceCache.get(key);
   if (known !== undefined) return known;
-  for (const base of TAFSIR_MIRRORS) {
+  for (const address of [
+    ...TAFSIR_MIRRORS.map(base => `${base}/${key}.json`),
+    ...TAFSIR_MIRRORS.map(base => `${base}/${edition}/${surah}.json`),
+  ]) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), REFERENCE_TIMEOUT_MS);
     try {
-      const response = await fetch(`${base}/${key}.json`, { signal: ctrl.signal });
+      const response = await fetch(address, { signal: ctrl.signal });
       if (!response.ok) continue;
-      const text = ((await response.json()) as { text?: string }).text?.trim() ?? "";
+      const data = await response.json();
+      const text = Array.isArray(data) ? pickTafsir(data, ayah) : Array.isArray(data.ayahs) ? pickTafsir(data.ayahs, ayah) : data.text?.trim() ?? "";
+      if (!text) continue;
       referenceCache.set(key, text);
       return text;
     } catch {
@@ -418,7 +424,7 @@ const BOOKS_FOR: Record<QuestionKind, BookId[]> = {
 };
 export function booksFor(kind: QuestionKind) {
   const order = BOOKS_FOR[kind];
-  return order.flatMap((id) => REFERENCE_BOOKS.filter((book) => book.id === id));
+  return [...order.flatMap((id) => REFERENCE_BOOKS.filter((book) => book.id === id)), ...REFERENCE_BOOKS.filter(book => !order.includes(book.id))];
 }
 
 /** Opening sentence of the answer for each kind of question; the verse reference follows it. */
@@ -530,7 +536,7 @@ export function composeAnswer(question: string, verses: CorpusEntry[], excerpts:
 }
 
 /** Online hadith collections. From the two Sahihs everything is used; from the Sunan only hadiths graded sound. */
-const ONLINE_HADITH_BOOKS = [
+export const ONLINE_HADITH_BOOKS = [
   { file: "ara-bukhari", id: "bukhari", title: "صحيح البخاري", graded: false },
   { file: "ara-muslim", id: "muslim", title: "صحيح مسلم", graded: false },
   { file: "ara-abudawud", id: "abudawud", title: "سنن أبي داود", graded: true },
@@ -583,14 +589,18 @@ let cachedNawawi: IndexedEntry[] | null = null;
 
 async function loadOnlineBook(book: (typeof ONLINE_HADITH_BOOKS)[number]): Promise<CorpusEntry[]> {
   for (const base of HADITH_MIRRORS) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), REFERENCE_TIMEOUT_MS);
     try {
-      const response = await fetch(`${base}/${book.file}.min.json`);
+      const response = await fetch(`${base}/${book.file}.min.json`, { signal: ctrl.signal });
       if (!response.ok) continue;
       const data = await response.json();
       const entries = book.graded ? readSunan(data, book) : readHadithList(data).map((h) => ({ id: `${book.id}:${h.hadithnumber}`, label: `${book.title}، الحديث ${h.hadithnumber}`, text: h.text }));
       if (entries.length) return entries;
     } catch {
       /* try the next address */
+    } finally {
+      clearTimeout(timer);
     }
   }
   return [];
@@ -829,7 +839,7 @@ export async function askIlluminated(question: string, language: AppLanguage = q
       ...history.map((h, i) => ({ id: `history:${h.book.id}:${i}`, label: h.chapter ? `${h.book.title} — ${h.chapter}` : h.book.title, text: h.parts.join("\n\n…\n\n") })),
       ...hadith,
     ];
-    return { ok: true, answer: composeAnswer(trimmed, verses, reached, hadith, kind, history), references, ...(verses.length && !reached.length ? { offline: true } : {}) };
+    return { ok: true, answer: composeAnswer(trimmed, verses, reached, hadith, kind, history), references, ...(typeof navigator !== "undefined" && !navigator.onLine ? { offline: true } : {}) };
   } catch {
     return { ok: false, error: "تعذر البحث في النصوص الموثقة داخل التطبيق. حاول مرة أخرى." };
   }

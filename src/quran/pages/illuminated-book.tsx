@@ -7,7 +7,8 @@ import { ArrowRight, BookOpen, ChevronDown, Send, LoaderCircle, RotateCcw, Shiel
 import ReactMarkdown from "react-markdown";
 import { Button } from "@/quran/components/ui/button";
 import { Textarea } from "@/quran/components/ui/textarea";
-import { askIlluminated, loadOnlineHadith } from "@/quran/lib/ask-illuminated";
+import { askIlluminated, loadOnlineHadith, REFERENCE_BOOKS, ONLINE_HADITH_BOOKS } from "@/quran/lib/ask-illuminated";
+import { HISTORY_BOOKS } from "@/quran/lib/history-books";
 import videoAsset from "@/assets/video/illuminated-book-v2.mp4.asset.json";
 import { questionLanguage } from "@/quran/lib/language";
 import { localizeReference } from "@/quran/lib/localized-content";
@@ -25,7 +26,7 @@ function answerSections(markdown: string): { title: string; body: string }[] {
 type Answer = { answer: string; references: { id: string; label: string; text: string }[]; offline?: boolean };
 
 export default function IlluminatedBook() {
-  const { t: tr, dir: uiDir, language, locale } = useLanguage();
+  const { t: tr, dir: uiDir, language, locale, pick } = useLanguage();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [question, setQuestion] = useState("");
   const [submitted, setSubmitted] = useState("");
@@ -97,6 +98,15 @@ export default function IlluminatedBook() {
         <BookOpen className="size-7 text-accent" />
       </header>
       <BetaNotice className="mt-4" />
+      <details className="mt-4 rounded-xl border border-border bg-card p-4" data-testid="illuminated-library">
+        <summary className="cursor-pointer font-semibold text-primary">{pick("مكتبة الكتاب المضيء ومصادره عبر الإنترنت", "Illuminated Book library and online sources")}</summary>
+        <p className="mt-3 text-sm leading-7 text-muted-foreground">{pick("اتصل بالإنترنت للوصول إلى الكتب. الإجابة تعرض النصوص التي أمكن الوصول إليها، وليست فتوى. القرآن والتفسير الميسر والأربعون النووية مرفقة بالتطبيق.", "Connect to the internet to access the books. Answers quote the texts successfully retrieved and are not fatwas. Quran, Muyassar and Forty Nawawi are included in the app.")}</p>
+        <ul className="mt-3 list-inside list-disc space-y-1 text-sm leading-7">
+          {REFERENCE_BOOKS.map(book => <li key={book.id}>{book.title}</li>)}
+          {ONLINE_HADITH_BOOKS.map(book => <li key={book.id}>{book.title}{book.graded ? pick(" — الأحاديث الصحيحة والحسنة", " — sahih and hasan hadiths") : ""}</li>)}
+          {HISTORY_BOOKS.map(book => <li key={book.id}>{book.title}</li>)}
+        </ul>
+      </details>
       {showAnswer ? (
         <div className="flex-1 py-7">
           <p className="mb-2 text-sm text-muted-foreground">{tr("سؤالك")}</p>

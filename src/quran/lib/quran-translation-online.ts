@@ -1,8 +1,7 @@
 import type { ExtraLanguage } from "./language";
 
 /**
- * Quran meanings (English and the added languages) are read from the internet, so they do not add to
- * the app's download size. They are kept on the phone only when the user presses the download button.
+ * English meanings ship with the app. Other languages are online and saved only by a download button.
  */
 import { mirrorsOf } from "./mirror";
 const BASE = "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions";
@@ -59,6 +58,7 @@ const pending = new Map<string, Promise<string[]>>();
 
 /** Meanings of one surah: the saved copy first, the internet otherwise. Throws when neither is available. */
 export function loadOnlineTranslation(language: TranslationLanguage, surah: number, signal?: AbortSignal): Promise<string[]> {
+  if (language === "en") return loadBundledEnglish(surah, signal);
   const url = translationUrl(language, surah);
   const running = pending.get(url);
   if (running) return running;
@@ -78,9 +78,19 @@ export function loadOnlineTranslation(language: TranslationLanguage, surah: numb
   return job;
 }
 
+/** Same-origin files are packaged in the Android app; no external service is needed. */
+export async function loadBundledEnglish(surah: number, signal?: AbortSignal): Promise<string[]> {
+  const response = await fetch(`${import.meta.env.BASE_URL}data/quran/english/${surah}.json`, { signal });
+  if (!response.ok) throw new Error("bundled English translation unavailable");
+  const verses = readTranslationVerses(await response.json());
+  if (!verses.length) throw new Error("bundled English translation empty");
+  return verses;
+}
+
 const SURAHS = 114;
 /** How many surahs of a translation are kept on the phone. */
 export async function savedTranslationCount(language: TranslationLanguage): Promise<number> {
+  if (language === "en") return SURAHS;
   const cache = await openCache();
   if (!cache) return 0;
   try {
@@ -95,6 +105,7 @@ export const canSaveTranslations = async () => (await openCache()) !== null;
 
 /** Downloads the whole translation so it works without internet; safe to stop and resume. */
 export async function downloadTranslation(language: TranslationLanguage, onProgress?: (percent: number) => void, signal?: AbortSignal) {
+  if (language === "en") { onProgress?.(100); return; }
   if (!(await openCache())) throw new Error("storage unavailable");
   let done = 0;
   const numbers = Array.from({ length: SURAHS }, (_, i) => i + 1);

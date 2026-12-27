@@ -7,7 +7,7 @@ export const ENGLISH_QURAN_SOURCE = "Muhammad Asad · The Message of the Qur’a
 export const englishSurahs = surahs;
 export type EnglishSurah = { number: number; ayahs: { number: number; text: string }[] };
 
-/** English meanings of one surah: the downloaded copy first, the internet otherwise. */
+/** English meanings of one surah, bundled with the app for offline reading. */
 export async function loadEnglishSurah(number: number): Promise<EnglishSurah> {
   const verses = await loadOnlineTranslation("en", number);
   return { number, ayahs: verses.map((text, i) => ({ number: i + 1, text })) };

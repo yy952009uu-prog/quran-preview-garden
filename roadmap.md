@@ -68,3 +68,10 @@
 - [x] Point the Illuminated Book answer service and the privacy policy link at this project's published site.
 - [x] Old phone WebViews (before Chrome 108): sizes with dvh + var() no longer reset the property (home buttons grew to full width); checked in Chromium 101 against current. Colours are pixel-identical there, so the yellow tint on the Oppo Reno3 is still unexplained (display side).
 - [x] Illuminated Book: direct answers for counts of the Quran (verses, letters, words, surahs, parts, one surah); final colour pass on Chromium 101 for 17 pages, images carry no colour profiles.
+
+## Current request — 2026-12-27
+- [x] Include all English Quran surahs for offline reading without a download.
+- [x] Use all six online tafsir books and recover missing verse files via surah editions; show the existing hadith/history library.
+- [x] Add Code-RK in Welcome and Settings, repeating in Settings after 48 hours.
+- [x] Verify targeted changes (41 tests; Settings cadence, Welcome link, English reading with external requests blocked; six tafsir endpoints reachable) and prepare modified/new files for delivery.
+- [ ] Additional former sources — waiting for the owner to confirm the library or supply names.

@@ -6,12 +6,13 @@ import { canSaveTranslations, downloadTranslation, isTranslationSaved, TRANSLATI
 
 /** Lets the reader keep the whole Quran translation of the app language on the phone, to read without internet. */
 export function TranslationDownload({ language }: { language: TranslationLanguage }) {
-  const { t } = useLanguage();
+  const { t, pick } = useLanguage();
   const [status, setStatus] = useState<"checking" | "idle" | "downloading" | "saved" | "error" | "unsupported">("checking");
   const [progress, setProgress] = useState(0);
   const controller = useRef<AbortController | null>(null);
 
   useEffect(() => {
+    if (language === "en") { setStatus("saved"); return; }
     let active = true;
     const check = async () => {
       const supported = await canSaveTranslations();
@@ -39,6 +40,7 @@ export function TranslationDownload({ language }: { language: TranslationLanguag
     }
   };
 
+  if (language === "en") return <p role="status" className="rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground">{pick("الترجمة الإنجليزية كاملة مرفقة بالتطبيق وتعمل بدون إنترنت.", "The complete English translation is included and works offline.")}</p>;
   if (status === "checking" || status === "unsupported") return null;
   return (
     <div className="flex min-h-11 flex-wrap items-center gap-3 rounded-lg border border-border bg-card px-4 py-2 text-sm" aria-live="polite">
