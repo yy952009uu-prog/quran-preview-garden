@@ -77,6 +77,11 @@
 - [x] Owner confirmed the existing six tafsir, six hadith and five biography/history books; no additional sources required.
 
 ## Current adjustment — 2026-12-27
-- [ ] Remove the left engraving from home buttons, preserving labels and arrows.
+- [x] Remove the left engraving from home buttons, preserving labels and arrows.
 - [ ] Return only direct, relevant Illuminated Book answers with precise source locations.
 - [ ] Prepare changed files only; skip optional browser and broad checks at the owner’s request.
+
+## Color and button delivery — 2026-12-28
+- [x] Remove the left engraving from all 14 home button images, preserving text, icons and arrows.
+- [x] Improve the existing native color correction without recoloring the authored web palette; actual screen appearance needs the owner’s fresh APK.
+- [x] Deliver all changed files with the preceding Android color-mode fixes included.

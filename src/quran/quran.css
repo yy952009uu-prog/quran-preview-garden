@@ -253,16 +253,7 @@
 }
 
 .home-nav-card::before {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 102px;
-  height: 96px;
-  content: "";
-  opacity: 0.42;
-  transform: translateY(-50%);
-  pointer-events: none;
-  background: url("/home-button-pattern.png") center / 100% 100% no-repeat;
+  content: none;
 }
 
 .home-nav-card:hover {

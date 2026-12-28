@@ -24,7 +24,8 @@ public class DisplayTonePlugin extends Plugin {
     private static final int MAX = 5;
 
     static int savedLevel(Context context) {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY, 0);
+        return Math.max(0, Math.min(MAX,
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY, 0)));
     }
 
     static void apply(Context context, WebView webView) {
@@ -33,13 +34,13 @@ public class DisplayTonePlugin extends Plugin {
             webView.setLayerType(View.LAYER_TYPE_NONE, null);
             return;
         }
-        // Calm the saturation a vivid screen mode adds, then cool the warm channels.
+        // Correct the warm channels without desaturating the authored green/gold artwork.
+        // A screen's tint cannot be measured by WebView: keep this user-controlled, 0 = off.
         ColorMatrix matrix = new ColorMatrix();
-        matrix.setSaturation(1f - 0.05f * level);
         matrix.postConcat(new ColorMatrix(new float[] {
-            1f - 0.018f * level, 0, 0, 0, 0,
-            0, 1f - 0.008f * level, 0, 0, 0,
-            0, 0, 1f + 0.012f * level, 0, 0,
+            1f - 0.028f * level, 0, 0, 0, 0,
+            0, 1f - 0.014f * level, 0, 0, 0,
+            0, 0, 1f, 0, 0,
             0, 0, 0, 1, 0,
         }));
         Paint paint = new Paint();
@@ -58,7 +59,13 @@ public class DisplayTonePlugin extends Plugin {
     public void set(PluginCall call) {
         int level = Math.max(0, Math.min(MAX, call.getInt("level", 0)));
         getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY, level).apply();
-        getActivity().runOnUiThread(() -> apply(getContext(), getBridge().getWebView()));
-        call.resolve();
+        getActivity().runOnUiThread(() -> {
+            if (getBridge() == null || getBridge().getWebView() == null) {
+                call.reject("Display is not ready");
+                return;
+            }
+            apply(getContext(), getBridge().getWebView());
+            call.resolve();
+        });
     }
 }
