@@ -8,6 +8,8 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.Handler;
 import android.os.Looper;
+import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
 import android.view.Gravity;
 import android.view.ViewGroup;
 import android.view.animation.LinearInterpolator;
@@ -112,6 +114,11 @@ public class MainActivity extends BridgeActivity {
     /** Keep the bundled artwork unchanged by Android/WebView automatic darkening. */
     @SuppressWarnings("deprecation")
     private void preserveWebColors() {
+        // The artwork uses standard web colors, not HDR/wide-gamut content. Keep the
+        // same standard window mode on every device rather than opting into P3/HDR.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            getWindow().setColorMode(ActivityInfo.COLOR_MODE_DEFAULT);
+        }
         if (getBridge() == null || getBridge().getWebView() == null) return;
         WebView webView = getBridge().getWebView();
         WebSettings settings = webView.getSettings();
@@ -126,12 +133,19 @@ public class MainActivity extends BridgeActivity {
         DisplayTonePlugin.apply(this, webView);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             webView.setForceDarkAllowed(false);
+            getWindow().getDecorView().setForceDarkAllowed(false);
+            settings.setForceDark(WebSettings.FORCE_DARK_OFF);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 settings.setAlgorithmicDarkeningAllowed(false);
-            } else {
-                settings.setForceDark(WebSettings.FORCE_DARK_OFF);
             }
         }
+    }
+
+    /** uiMode changes are handled by this activity without a restart. */
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        preserveWebColors();
     }
 
     /** Android can restore its own text scaling when the app returns; apply the fixed settings again. */
